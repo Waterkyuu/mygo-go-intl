@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+    paths: &go-ci-paths
+      - '**/*.go'
+      - '**/go.mod'
+      - '**/go.sum'
+      - 'go.work'
+      - 'go.work.sum'
+      - 'web/**'
+      - '.github/workflows/ci.yml'
+      - '.golangci.yml'
+      - '.golangci.yaml'
+  pull_request:
+    branches: [main, "release/**"]
+    paths: *go-ci-paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Go lint and formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Lint Go packages
+        uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+
+      - name: Check Go formatting
+        run: |
+          git ls-files -z -- '*.go' | xargs -0 golangci-lint fmt
+          git diff --exit-code -- '*.go'
+
+  test:
+    name: Go tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Verify Go modules and run race tests
+        run: |
+          go mod verify
+          go test -race ./...
+
+  build:
+    name: Go build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Build Go packages
+        run: go build ./...
