@@ -62,6 +62,10 @@ Open **Panier** to see the plural form and the localized subtotal. The two board
 Run `go test ./...` or use [Task](https://taskfile.dev/) to run `task fmt`, `task lint`, `task test` and `task build`.
 Optional local hooks require Lefthook and `task hooks`.
 
+Use `task run` to open Kickturn or `task package` to build the desktop package under `dist/`.
+On Apple Silicon, the latter produces `dist/darwin-arm64/Kickturn.app` and a disk image.
+Both commands use [the same 1024 × 1024 icon](./assets/kickturn.png).
+
 The product artwork was generated for this fictional store. The previews show the running app on macOS.
 
 ## License

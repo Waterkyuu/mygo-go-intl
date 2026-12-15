@@ -50,6 +50,11 @@ tasks:
     cmds:
       - go build ./...
 
+  package:
+    desc: Package Kickturn with its application icon in dist/
+    cmds:
+      - go run github.com/egoist/mygo/cmd/mygo@v0.11.1 build {{.CLI_ARGS}}
+
   tidy:
     desc: Tidy Go module dependencies
     cmds:

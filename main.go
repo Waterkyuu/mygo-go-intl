@@ -14,6 +14,11 @@ import (
 //go:embed web
 var assets embed.FS
 
+// appIcon gives development builds the same mark as the packaged app.
+//
+//go:embed assets/kickturn.png
+var appIcon []byte
+
 // main wires the local WebView to the Go rendering service.
 func main() {
 	shop, err := newShop()
@@ -27,6 +32,9 @@ func main() {
 	mygo.SetFrontend(frontend)
 	mygo.Bind(shop)
 	mygo.App.WhenReady(func() {
+		if err := mygo.App.Dock.SetIcon(appIcon); err != nil {
+			log.Printf("set application icon: %v", err)
+		}
 		mygo.NewWindow(mygo.WindowOptions{
 			Title: "Kickturn", Width: 1100, Height: 780,
 			MinWidth: 680, MinHeight: 580, URL: "/",
