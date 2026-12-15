@@ -1,0 +1,61 @@
+version: "3"
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  hooks:
+    desc: Enable the tracked Git hooks for this clone
+    cmds:
+      - lefthook validate
+      - git config --local core.hooksPath .githooks
+
+  fmt:
+    desc: Format Go source files and imports
+    cmds:
+      - go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 fmt ./...
+
+  lint:
+    desc: Run Go static checks
+    cmds:
+      - go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
+
+  lint-fix:
+    desc: Apply available Go lint fixes
+    cmds:
+      - go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run --fix ./...
+
+  test:
+    desc: Run all Go tests
+    cmds:
+      - go test ./...
+
+  test-pkg:
+    desc: Run tests for one Go package (task test-pkg PKG=./path)
+    requires:
+      vars: [PKG]
+    env:
+      GO_TEST_PACKAGE: '{{.PKG}}'
+    cmds:
+      - go test "$GO_TEST_PACKAGE"
+
+  test-cover:
+    desc: Show test coverage by package
+    cmds:
+      - go test -cover ./...
+
+  build:
+    desc: Build all Go packages
+    cmds:
+      - go build ./...
+
+  tidy:
+    desc: Tidy Go module dependencies
+    cmds:
+      - go mod tidy
+
+  run:
+    desc: Open the skateboard shop
+    cmds:
+      - go run .
