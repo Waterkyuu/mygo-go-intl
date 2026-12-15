@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kickturn</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="shop"></div>
+  <script>
+    const shop = document.querySelector('#shop')
+    const bag = [0, 0, 0]
+    let selected = 0
+    let language = 'en'
+    let revision = 0
+
+    // Discard stale replies when keyboard or pointer actions overlap.
+    async function render(showBag = false, focus = '') {
+      const request = ++revision
+      try {
+        const markup = await mygo.call('Shop.Render', language, selected, bag)
+        if (request !== revision) return
+        document.documentElement.lang = language
+        shop.innerHTML = markup
+        if (showBag) shop.querySelector('dialog').showModal()
+        if (focus) shop.querySelector(focus)?.focus({preventScroll: true})
+      } catch (err) {
+        if (request === revision) shop.textContent = String(err)
+      }
+    }
+
+    function choose(index, focus) {
+      selected = (index + bag.length) % bag.length
+      window.scrollTo(0, 0)
+      render(false, focus)
+    }
+
+    shop.onchange = event => {
+      language = event.target.value
+      render(false, '#language')
+    }
+    shop.onclick = event => {
+      const button = event.target.closest('button')
+      if (!button) return
+      const {index, minus, plus} = button.dataset
+      if (index !== undefined) {
+        const group = button.closest('nav') ? '.models' : '.choices'
+        return choose(Number(index), group + ' [data-index="' + index + '"]')
+      }
+      if (minus !== undefined || plus !== undefined || button.id === 'add') {
+        const i = Number(minus ?? plus ?? selected)
+        bag[i] = Math.max(0, Math.min(99, bag[i] + (minus !== undefined ? -1 : 1)))
+        const action = minus !== undefined ? 'minus' : 'plus'
+        return render(true, button.id === 'add' ? '#continue' : '[data-' + action + '="' + i + '"]')
+      }
+      const dialog = shop.querySelector('dialog')
+      switch (button.id) {
+        case 'prev': return choose(selected - 1, '#prev')
+        case 'next': return choose(selected + 1, '#next')
+        case 'bag': return dialog.showModal()
+        case 'continue':
+        case 'close': return dialog.close()
+        case 'details': return document.querySelector('#specs').scrollIntoView()
+        case 'back': return window.scrollTo(0, 0)
+      }
+    }
+    document.onkeydown = event => {
+      if (event.target.closest('select, dialog') || document.querySelector('dialog[open]')) return
+      if (event.key === 'ArrowLeft') choose(selected - 1, '#prev')
+      if (event.key === 'ArrowRight') choose(selected + 1, '#next')
+    }
+    render()
+  </script>
+</body>
+</html>
