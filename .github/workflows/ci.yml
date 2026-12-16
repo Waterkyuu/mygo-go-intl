@@ -9,7 +9,7 @@ on:
       - '**/go.sum'
       - 'go.work'
       - 'go.work.sum'
-      - 'web/**'
+      - 'assets/*.png'
       - '.github/workflows/ci.yml'
       - '.golangci.yml'
       - '.golangci.yaml'

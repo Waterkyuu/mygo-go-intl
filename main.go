@@ -16,7 +16,7 @@ var appIcon []byte
 
 // boardSheet contains three horizontal product photos, in catalog order.
 //
-//go:embed web/boards.png
+//go:embed assets/boards.png
 var boardSheet []byte
 
 // main opens a single window drawn entirely by the MyGo UI toolkit.
