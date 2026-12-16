@@ -2,42 +2,37 @@
 package main
 
 import (
-	"embed"
-	"io/fs"
+	_ "embed"
 	"log"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/ui"
 )
-
-// assets contains the entire storefront so the demo can run offline.
-//
-//go:embed web
-var assets embed.FS
 
 // appIcon gives development builds the same mark as the packaged app.
 //
 //go:embed assets/kickturn.png
 var appIcon []byte
 
-// main wires the local WebView to the Go rendering service.
+// boardSheet contains three horizontal product photos, in catalog order.
+//
+//go:embed web/boards.png
+var boardSheet []byte
+
+// main opens a single window drawn entirely by the MyGo UI toolkit.
 func main() {
 	shop, err := newShop()
 	if err != nil {
 		log.Fatal(err)
 	}
-	frontend, err := fs.Sub(assets, "web")
-	if err != nil {
-		log.Fatal(err)
-	}
-	mygo.SetFrontend(frontend)
-	mygo.Bind(shop)
 	mygo.App.WhenReady(func() {
 		if err := mygo.App.Dock.SetIcon(appIcon); err != nil {
 			log.Printf("set application icon: %v", err)
 		}
 		mygo.NewWindow(mygo.WindowOptions{
 			Title: "Kickturn", Width: 1100, Height: 780,
-			MinWidth: 680, MinHeight: 580, URL: "/",
+			MinWidth: 680, MinHeight: 580,
+			Content: ui.View(shop.view),
 		})
 	})
 	if err := mygo.App.Run(); err != nil {
