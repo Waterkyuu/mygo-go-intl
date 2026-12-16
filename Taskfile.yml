@@ -46,12 +46,16 @@ tasks:
       - go test -cover ./...
 
   build:
-    desc: Build all Go packages
+    desc: Build the native desktop app
+    env: &native
+      CGO_ENABLED: '0'
+      GOFLAGS: '-tags=mygo_nowebview'
     cmds:
       - go build ./...
 
   package:
     desc: Package Kickturn with its application icon in dist/
+    env: *native
     cmds:
       - go run github.com/egoist/mygo/cmd/mygo@v0.11.1 build {{.CLI_ARGS}}
 
@@ -62,5 +66,6 @@ tasks:
 
   run:
     desc: Open the skateboard shop
+    env: *native
     cmds:
       - go run .
