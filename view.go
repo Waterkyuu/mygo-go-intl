@@ -24,6 +24,8 @@ var (
 	<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`))
 	chevron = ui.MustParseSVG([]byte(`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
 	<path d="m4 6 4 4 4-4"/></svg>`))
+	boardArrow = ui.MustParseSVG([]byte(`<svg viewBox="0 0 24 24" fill="currentColor">
+	<path d="M7.5 5H11L16.5 12 11 19H7.5L13 12Z"/></svg>`))
 )
 
 // view builds one native frame. Only the window owns the selection and bag.
@@ -154,9 +156,9 @@ func (s *shop) hero(c *ui.Context, d display, w, h float32) {
 			})
 		})
 		ui.Row(c).Width(min(1200, w*0.92)).AlignItems(ui.Center).Justify(ui.SpaceBetween).Children(func() {
-			roundButton(c, "‹", d.t("previous"), 44).OnClick(func() { s.step(-1) })
+			boardButton(c, d.t("previous"), 180).OnClick(func() { s.step(-1) })
 			ui.Image(c, s.photos[s.selected]).Size(photo, photo/3.25).Label(b.name)
-			roundButton(c, "›", d.t("next"), 44).OnClick(func() { s.step(1) })
+			boardButton(c, d.t("next"), 0).OnClick(func() { s.step(1) })
 		})
 	})
 }
@@ -197,12 +199,25 @@ func primary(c *ui.Context, label string) ui.Element {
 	return b.Children(func() { ui.Text(c, label).FontSize(18).TextColor(white) })
 }
 
-// roundButton uses a spoken label for a symbol-only control.
-func roundButton(c *ui.Context, symbol, label string, size float32) ui.Element {
+// circle provides the shared hit area and hover treatment for round controls.
+func circle(c *ui.Context, label string, size float32) ui.Element {
 	b := button(c, label).Size(size, size).Radius(size / 2).Background(chip)
 	if b.Hovered() {
 		b.Background(line)
 	}
+	return b
+}
+
+// boardButton centers the arrow's visible outline without relying on a font baseline.
+func boardButton(c *ui.Context, label string, degrees float32) ui.Element {
+	return circle(c, label, 44).Children(func() {
+		ui.Icon(c, boardArrow).Size(24, 24).TextColor(ink).Rotate(degrees)
+	})
+}
+
+// roundButton uses a spoken label for a symbol-only control.
+func roundButton(c *ui.Context, symbol, label string, size float32) ui.Element {
+	b := circle(c, label, size)
 	return b.Children(func() { ui.Text(c, symbol).FontSize(size * 0.68).TextColor(ink) })
 }
 
